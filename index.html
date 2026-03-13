@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M A K</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background-image: url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?q=80&w=1080&auto=format&fit=crop'); background-size: cover; background-position: center; background-attachment: fixed; color: #ffffff; background-color: #000; }
+        .app-container { max-width: 450px; margin: 0 auto; min-height: 100vh; background: rgba(0, 0, 0, 0.85); position: relative; padding-bottom: 70px; box-shadow: 0 0 20px rgba(0,0,0,0.5); overflow-x: hidden; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: transparent; }
+        .logo { font-size: 24px; font-weight: 700; letter-spacing: 2px; }
+        .logo .highlight { color: #ff3b30; }
+        .header-icon { font-size: 20px; cursor: pointer; }
+        
+        .list-container { padding: 10px 15px; }
+        .list-item { display: flex; align-items: center; background: #1a1a1a; border-radius: 12px; padding: 10px 15px; margin-bottom: 12px; border: 1px solid #333; cursor: pointer; transition: 0.2s; }
+        .list-item:hover { background: #2a2a2a; transform: scale(1.02); }
+        .list-item .thumbnail { width: 50px; height: 50px; border-radius: 8px; margin-left: 15px; background: linear-gradient(145deg, #2a2a2a, #1e1e1e); display: flex; align-items: center; justify-content: center; text-align: center; color: #00e5ff; font-size: 11px; font-weight: bold; padding: 3px; word-break: break-word; box-shadow: 0 2px 4px rgba(0,0,0,0.3); border: 1px solid #444; }
+        .list-item .title { flex-grow: 1; font-size: 16px; font-weight: 600; line-height: 1.2;}
+        .list-item .subtitle { font-size: 11px; color: #00e5ff; margin-top: 3px; font-weight: bold; }
+        .list-item .arrow { color: #888; font-size: 14px; }
+        
+        .group-title { padding: 10px 15px 0; font-size: 18px; color: #ff3b30; font-weight: bold; border-bottom: 1px solid #333; margin-bottom: 10px; }
+
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 450px; background: #111; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #222; z-index: 10; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #777; font-size: 12px; cursor: pointer; text-decoration: none; font-weight: 600; flex: 1; }
+        .nav-item i { font-size: 20px; margin-bottom: 5px; }
+        .nav-item.active { color: #ff3b30; }
+        
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        .sidebar { position: fixed; top: 0; right: -260px; width: 260px; height: 100%; background-color: #1a1a1a; z-index: 1000; transition: right 0.3s ease; box-shadow: -5px 0 15px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
+        .sidebar.open { right: 0; }
+        .sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; background: #111; border-bottom: 1px solid #333; }
+        .sidebar-header h2 { font-size: 18px; color: #fff; }
+        .sidebar-header i { font-size: 20px; cursor: pointer; color: #888; }
+        .sidebar-menu { list-style: none; padding: 15px 0; }
+        .sidebar-menu li a { color: #ddd; text-decoration: none; display: flex; align-items: center; padding: 15px 20px; font-size: 16px; transition: 0.2s; }
+        .sidebar-menu li a:hover { background: #2a2a2a; color: #00e5ff; }
+        .sidebar-menu li a i { margin-left: 15px; font-size: 18px; width: 25px; text-align: center; color: #ff3b30; }
+        
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 999; display: none; }
+        .overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+<div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+
+<div id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <h2>القائمة الجانبية</h2>
+        <i class="fas fa-times" onclick="toggleSidebar()"></i>
+    </div>
+    <ul class="sidebar-menu" id="dynamic-sidebar">
+        <li onclick="toggleSidebar()"><a href="https://t.me/MAK_16" target="_blank"><i class="fab fa-telegram" style="color: #0088cc;"></i> قناة التليجرام</a></li>
+        <li onclick="toggleSidebar()"><a href="#"><i class="fas fa-info-circle"></i> حول التطبيق</a></li>
+    </ul>
+</div>
+
+<div class="app-container">
+    <!-- صفحة القنوات -->
+    <div id="groups-page" class="page active">
+        <div class="header">
+            <i class="fas fa-bars header-icon" onclick="toggleSidebar()"></i>
+            <div class="logo"><span class="highlight">M A</span> K</div>
+            <i class="far fa-play-circle header-icon"></i>
+        </div>
+        
+        <div id="ch-container"></div>
+    </div>
+
+    <!-- صفحة الأفلام (الترفيهية) -->
+    <div id="movies-page" class="page">
+        <div class="header">
+            <i class="fas fa-bars header-icon" onclick="toggleSidebar()"></i>
+            <div class="logo">الترفيهية (VOD)</div>
+            <i class="fas fa-arrow-right header-icon" onclick="showPage('groups-page')"></i>
+        </div>
+
+        <div class="list-container" id="mov-list"></div>
+    </div>
+
+    <!-- القائمة السفلية -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item" onclick="showPage('movies-page')"><i class="fas fa-film"></i><span>الترفيهية</span></a>
+        <a href="#" class="nav-item active" onclick="showPage('groups-page')"><i class="fas fa-tv"></i><span>القنوات</span></a>
+    </div>
+</div>
+
+<script>
+    // بيانات القنوات
+    const alkassImg = "https://i.top4top.io/p_362092w3h1.jpg";
+    const channelsData = [
+        { name: "BEIN SPORT 1", image: null, url: "https://stream.supertv.gg:3001/supertv/sport/stv1/ch1/adaptive.m3u8", group: "TOOD" },
+        { name: "BEIN SPORT 2", image: null, url: "https://stream.supertv.gg:3001/supertv/sport/stv1/ch2/adaptive.m3u8", group: "TOOD" },
+        { name: "BEIN SPORT 3", image: null, url: "https://stream.supertv.gg:3001/supertv/sport/stv1/ch3/adaptive.m3u8", group: "TOOD" },
+        { name: "BEIN SPORT 4", image: null, url: "https://stream.supertv.gg:3001/supertv/sport/stv1/ch4/adaptive.m3u8", group: "TOOD" },
+        { name: "BEIN SPORT 5", image: null, url: "https://stream.supertv.gg:3001/supertv/sport/stv1/ch5/adaptive.m3u8", group: "TOOD" },
+        { name: "BEIN SPORT 6", image: null, url: "https://stream.supertv.gg:3001/supertv/sport/stv1/ch6/adaptive.m3u8", group: "TOOD" },
+        { name: "BEIN SPORT 7", image: null, url: "https://stream.supertv.gg:3001/supertv/sport/stv1/ch7/adaptive.m3u8", group: "TOOD" },
+        { name: "BEIN SPORT 8", image: null, url: "https://stream.supertv.gg:3001/supertv/sport/stv1/ch8/adaptive.m3u8", group: "TOOD" },
+        { name: "BEIN SPORT 9", image: null, url: "https://stream.supertv.gg:3001/supertv/sport/stv1/ch9/adaptive.m3u8", group: "TOOD" },
+        { name: "THMANYAH 1", image: null, url: "https://bbb.exoadash.com/TVD1451/index.mpd", group: "THMANYAH" },
+        { name: "THMANYAH 2", image: null, url: "https://bbb.exoadash.com/TVD1403/index.mpd", group: "THMANYAH" },
+        { name: "الرابعة 1", image: null, url: "http://194.35.227.220/8zpo3GsVY7/beneficial2concern/605086?token=ShJdY...", group: "الرابعة الرياضية" },
+        { name: "الرابعة 2", image: null, url: "http://194.35.227.220/8zpo3GsVY7/beneficial2concern/605087?token=ShJdY...", group: "الرابعة الرياضية" },
+        { name: "الرابعة 3", image: null, url: "http://194.35.227.220/8zpo3GsVY7/beneficial2concern/605088?token=ShJdY...", group: "الرابعة الرياضية" },
+        { name: "POST 1", image: null, url: "https://cdn3-mejarhosting.cfd/post1-1080p/index.mpd", group: "POST SPORTS" },
+        { name: "POST 2", image: null, url: "https://cdn3-mejarhosting.cfd/post2-1080p/index.mpd", group: "POST SPORTS" },
+        { name: "POST 3", image: null, url: "https://cdn3-mejarhosting.cfd/post3-1080p/index.mpd", group: "POST SPORTS" },
+        { name: "BEIN SPORT 1 LOW", image: null, url: "http://135.125.109.73:9000/beinsport1_.m3u8", group: "BEIN LOW 265" },
+        { name: "BEIN SPORT 2 LOW", image: null, url: "http://135.125.109.73:9000/beinsport2_.m3u8", group: "BEIN LOW 265" },
+        { name: "BEIN SPORT 3 LOW", image: null, url: "http://135.125.109.73:9000/beinsport3_.m3u8", group: "BEIN LOW 265" },
+        { name: "الكأس 1", image: alkassImg, url: "https://liveeu-gcp.alkassdigital.net/alkass1-p/main.m3u8", group: "الكأس" },
+        { name: "الكأس 2", image: alkassImg, url: "https://liveeu-gcp.alkassdigital.net/alkass2-p/main.m3u8", group: "الكأس" },
+        { name: "الكأس 3", image: alkassImg, url: "https://liveeu-gcp.alkassdigital.net/alkass3-p/main.m3u8", group: "الكأس" },
+        { name: "الكأس 4", image: alkassImg, url: "https://liveeu-gcp.alkassdigital.net/alkass4-p/main.m3u8", group: "الكأس" },
+        { name: "الكأس 5", image: alkassImg, url: "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass8vau/master1080.m3u8", group: "الكأس" },
+        { name: "ON SPORT 1", image: null, url: "http://lion20.top:8080/live/229815636887/192402289369/97820.ts", group: "ON SPORT" },
+        { name: "ON SPORT 2", image: null, url: "http://lion20.top:8080/live/229815636887/192402289369/97821.ts", group: "ON SPORT" },
+        { name: "BEIN ENTERTAINMENT 1", image: null, url: "http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/183105", group: "BEIN ENTERTAINMENT" },
+        { name: "BEIN ENTERTAINMENT 2", image: null, url: "http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/61099", group: "BEIN ENTERTAINMENT" },
+        { name: "BEIN ENTERTAINMENT 3", image: null, url: "http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/183106", group: "BEIN ENTERTAINMENT" },
+        { name: "NETFLIX 1", image: null, url: "http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/213490", group: "NETFLIX" },
+        { name: "NETFLIX 2", image: null, url: "http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/213492", group: "NETFLIX" },
+        { name: "NETFLIX 3", image: null, url: "http://185.190.25.242:7355/adil@Dr79jhd67/ZZkYSYIZj3/213491", group: "NETFLIX" },
+        { name: "MBC 🇪🇬 1", image: null, url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-usa/cd8d40acdab28aac0582faa3bd3983f1/index.m3u8", group: "MBC 🇪🇬" },
+        { name: "MBC 🇪🇬 2", image: null, url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr-2/754931856515075b0aabf0e583495c68/index.m3u8", group: "MBC 🇪🇬" },
+        { name: "Shahid sport 1", image: null, url: "http://sportkn.store/SHAHID-EVENT-1/tracks-v1a1/mono.m3u8", group: "SHAHID" },
+        { name: "Shahid sport 2", image: null, url: "http://sportkn.store/SHAHID-EVENT-2/tracks-v1a1/mono.m3u8", group: "SHAHID" },
+        { name: "Red Bull", image: null, url: "https://3ea22335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWCWdiX1JlZEJ1bGxUVl9ITFM/playlist.m3u8", group: "RED BULL" },
+        { name: "ALWAN 1", image: null, url: "http://bouygues-cdn.r1v.us:8080/d49dc02ec79b/k5cfhnm1/237015", group: "ALWAN" },
+        { name: "ALWAN 2", image: null, url: "http://bouygues-cdn.r1v.us:8080/d49dc02ec79b/k5cfhnm1/237019", group: "ALWAN" },
+        { name: "العراقية", image: null, url: "https://cdn.catiacast.video/abr/8d2ffb0aba244e8d9101a9488a7daa05/playlist.m3u8", group: "العراق 🇮🇶" },
+        { name: "الرشيد", image: null, url: "https://media1.livaat.com/static/AL-RASHEED-HD/playlist.m3u8", group: "العراق 🇮🇶" },
+        { name: "الشرقية", image: null, url: "https://5d94523502c2d.streamlock.net/home/mystream/playlist.m3u8", group: "العراق 🇮🇶" },
+        { name: "MBC Iraq", image: null, url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-iraq/e38c44b1b43474e1c39cb5b90203691e/index.m3u8", group: "العراق 🇮🇶" }
+    ];
+
+    // بيانات الأفلام (الترفيهية)
+    const moviesData = [
+        { name: "Diablo 2025", url: "https://t.me/AllAM_TV74/72" },
+        { name: "The Chinese Connection", url: "https://t.me/AllAM_TV74/75" },
+        { name: "Inglourious Basterds 2009", url: "https://t.me/AllAM_TV74/78" },
+        { name: "All Quiet on the Western Front", url: "https://t.me/AllAM_TV74/76" },
+        { name: "Mad Max: Fury Road", url: "https://t.me/AllAM_TV74/83" },
+        { name: "THE RIP", url: "https://t.me/AllAM_TV74/85" },
+        { name: "Anthropoid", url: "https://t.me/AllAM_TV74/86" },
+        { name: "Gladiator 2", url: "https://t.me/AllAM_TV74/88" },
+        { name: "Batman 1", url: "https://t.me/AllAM_TV74/90" },
+        { name: "A working man 2025", url: "https://t.me/AllAM_TV74/94" },
+        { name: "Robin Hood", url: "https://t.me/AllAM_TV74/95" },
+        { name: "The Mechanic", url: "https://t.me/AllAM_TV74/98" },
+        { name: "THE ARCTIC CONVOY", url: "https://t.me/AllAM_TV74/100" },
+        { name: "War", url: "https://t.me/AllAM_TV74/101" },
+        { name: "KILLERS OF THE FLOWER", url: "https://t.me/AllAM_TV74/106" },
+        { name: "ALITA 2019", url: "https://t.me/AllAM_TV74/104" },
+        { name: "All The Money In The World", url: "https://t.me/AllAM_TV74/109" },
+        { name: "The Expendables 2", url: "https://t.me/AllAM_TV74/111" },
+        { name: "The Expendables3", url: "https://t.me/AllAM_TV74/113" },
+        { name: "Wrath of Man", url: "https://t.me/AllAM_TV74/115" },
+        { name: "Homefront", url: "https://t.me/AllAM_TV74/117" },
+        { name: "Death Race", url: "https://t.me/AllAM_TV74/119" },
+        { name: "The Meg ²", url: "https://t.me/AllAM_TV74/121" },
+        { name: "Shaft", url: "https://t.me/AllAM_TV74/123" },
+        { name: "Er ist wieder da", url: "https://t.me/AllAM_TV74/129" },
+        { name: "Olympus Has Fallen", url: "https://t.me/AllAM_TV74/131" },
+        { name: "Your Friends & Neighbors", url: "https://t.me/AllAM_TV74/133" },
+        { name: "Blue Jasmine", url: "https://t.me/AllAM_TV74/135" },
+        { name: "Caught Stealing", url: "https://t.me/AllAM_TV74/137" }
+    ];
+
+    // دالة لفتح رابط التليجرام في نافذة جديدة
+    function openTelegramLink(url) {
+        window.open(url, '_blank');
+    }
+
+    // دالة لفتح رابط البث عبر VLC (للقنوات)
+    function openMedia(url) {
+        window.location.href = "vlc://" + url;
+    }
+
+    // دالة التبديل بين الصفحات
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('overlay').classList.remove('active');
+        
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(nav => nav.classList.remove('active'));
+        if(pageId === 'groups-page') document.querySelector('.bottom-nav .nav-item:nth-child(2)').classList.add('active');
+        if(pageId === 'movies-page') document.querySelector('.bottom-nav .nav-item:nth-child(1)').classList.add('active');
+    }
+
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('active');
+    }
+
+    // دالة لعرض القنوات
+    function renderChannels() {
+        const container = document.getElementById('ch-container');
+        container.innerHTML = '';
+        
+        const groupedChannels = channelsData.reduce((acc, channel) => {
+            if (!acc[channel.group]) acc[channel.group] = [];
+            acc[channel.group].push(channel);
+            return acc;
+        }, {});
+
+        for (const [groupName, channels] of Object.entries(groupedChannels)) {
+            container.innerHTML += `<div class="group-title">${groupName}</div>`;
+            
+            let listHtml = '<div class="list-container">';
+            channels.forEach(ch => {
+                // تحديد الصورة: إذا كان للقناة صورة مخصصة استخدمها، وإلا استخدم النص
+                let thumbnailContent = ch.image 
+                    ? `<img src="${ch.image}" alt="${ch.name}" style="width:50px; height:50px; border-radius:8px; margin-left:15px; object-fit:cover;">`
+                    : `<div class="thumbnail">${ch.name}</div>`;
+                
+                listHtml += `
+                    <div class="list-item" onclick="openMedia('${ch.url}')">
+                        ${thumbnailContent}
+                        <div class="title">${ch.name}<div class="subtitle">تشغيل عبر VLC</div></div>
+                        <i class="fas fa-chevron-left arrow"></i>
+                    </div>`;
+            });
+            listHtml += '</div>';
+            container.innerHTML += listHtml;
+        }
+    }
+
+    // دالة لعرض الأفلام
+    function renderMovies() {
+        const container = document.getElementById('mov-list');
+        container.innerHTML = '';
+        
+        moviesData.forEach(movie => {
+            container.innerHTML += `
+                <div class="list-item" onclick="openTelegramLink('${movie.url}')">
+                    <div class="thumbnail">${movie.name}</div>
+                    <div class="title">${movie.name}<div class="subtitle">اضغط للانتقال إلى التليجرام</div></div>
+                    <i class="fas fa-chevron-left arrow"></i>
+                </div>`;
+        });
+    }
+
+    window.onload = () => {
+        renderChannels();
+        renderMovies();
+    };
+</script>
+
+</body>
+</html>
+```
